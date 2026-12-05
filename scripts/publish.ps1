@@ -101,20 +101,27 @@ $assetUrl = "https://uploads.github.com/repos/$owner/$repo/releases/$($release.i
 curl.exe -s -X POST -H "Authorization: token $githubToken" -H "Content-Type: application/octet-stream" --data-binary "@$($vsix.Name)" $assetUrl 2>&1 | Out-Null
 Write-Host ('Release asset uploaded: ' + $vsix.Name)
 
-Write-Host '== Open VSX ==' -ForegroundColor Cyan
-$ovsxToken = Read-Secret 'Open VSX token (input hidden)'
-if (-not $ovsxToken) { throw 'Open VSX token is required.' }
+Write-Host '== Open VSX (optional) ==' -ForegroundColor Cyan
+$answer = Read-Host 'Publish to Open VSX? (y/N)'
+if ($answer -eq 'y' -or $answer -eq 'Y') {
+  $ovsxToken = Read-Secret 'Open VSX token (input hidden)'
+  if (-not $ovsxToken) { throw 'Open VSX token is required.' }
 
-$env:OVSX_PAT = $ovsxToken
-npx --yes ovsx create-namespace $namespace 2>&1 | Out-Null
-if ($LASTEXITCODE -ne 0) {
-  Write-Host 'Namespace may already exist, continuing.'
+  $env:OVSX_PAT = $ovsxToken
+  npx --yes ovsx create-namespace $namespace 2>&1 | Out-Null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host 'Namespace may already exist, continuing.'
+  }
+  npx --yes ovsx publish $vsix.Name -p $ovsxToken
+  if ($LASTEXITCODE -ne 0) { throw 'Open VSX publish failed.' }
+
+  $env:OVSX_PAT = $null
+  Remove-Variable ovsxToken -ErrorAction SilentlyContinue
+} else {
+  Write-Host 'Open VSX publish skipped.'
 }
-npx --yes ovsx publish $vsix.Name -p $ovsxToken
-if ($LASTEXITCODE -ne 0) { throw 'Open VSX publish failed.' }
 
-Remove-Variable githubToken, ovsxToken -ErrorAction SilentlyContinue
-$env:OVSX_PAT = $null
+Remove-Variable githubToken -ErrorAction SilentlyContinue
 
 Write-Host ''
 Write-Host 'Done.' -ForegroundColor Green
