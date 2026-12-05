@@ -17,16 +17,11 @@
 
 ## 安装
 
-### 从扩展市场安装
+从 [Releases](https://github.com/NEWGETER/trae-ext-desc-translator/releases) 下载最新的 `trae-ext-desc-translator-x.y.z.vsix`。
 
-在 Trae 或 VS Code 的扩展面板中搜索 `插件描述翻译` 或扩展 ID `NEWGETER.trae-ext-desc-translator`。插件已发布到 Open VSX。
-
-### 从 VSIX 安装
-
-1. 在 [Releases](https://github.com/NEWGETER/trae-ext-desc-translator/releases) 下载最新的 `trae-ext-desc-translator-x.y.z.vsix`。
-2. 在 Trae 左侧点击“扩展”图标。
-3. 点击扩展面板右上角 `···` → “从 VSIX 安装”，选择下载的文件。
-4. 安装后重载窗口（命令面板执行“开发者: 重新加载窗口”）。
+1. 在 Trae 左侧点击“扩展”图标。
+2. 点击扩展面板右上角 `···` → “从 VSIX 安装”，选择下载的文件。
+3. 安装后重载窗口（命令面板执行“开发者: 重新加载窗口”）。
 
 也可以使用命令行安装（把命令中的路径替换为你本机的 Trae 可执行文件路径）：
 
