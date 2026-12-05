@@ -68,7 +68,10 @@ if (-not $repoExists) {
   Write-Host "Repository created: $owner/$repo"
 }
 
-git remote remove origin 2>$null
+$remotes = git remote
+if ($remotes -contains 'origin') {
+  git remote remove origin | Out-Null
+}
 git remote add origin "https://github.com/$owner/$repo.git"
 git branch -M main
 $pushUrl = "https://x-access-token:$githubToken@github.com/$owner/$repo.git"
@@ -95,7 +98,7 @@ try {
 }
 
 $assetUrl = "https://uploads.github.com/repos/$owner/$repo/releases/$($release.id)/assets?name=$($vsix.Name)"
-curl.exe -s -X POST -H "Authorization: token $githubToken" -H "Content-Type: application/octet-stream" --data-binary "@$($vsix.Name)" $assetUrl 2>$null | Out-Null
+curl.exe -s -X POST -H "Authorization: token $githubToken" -H "Content-Type: application/octet-stream" --data-binary "@$($vsix.Name)" $assetUrl 2>&1 | Out-Null
 Write-Host ('Release asset uploaded: ' + $vsix.Name)
 
 Write-Host '== Open VSX ==' -ForegroundColor Cyan
@@ -103,7 +106,7 @@ $ovsxToken = Read-Secret 'Open VSX token (input hidden)'
 if (-not $ovsxToken) { throw 'Open VSX token is required.' }
 
 $env:OVSX_PAT = $ovsxToken
-npx --yes ovsx create-namespace $namespace 2>$null
+npx --yes ovsx create-namespace $namespace 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) {
   Write-Host 'Namespace may already exist, continuing.'
 }
