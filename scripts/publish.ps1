@@ -33,7 +33,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Package failed.' }
 
 $vsix = Get-ChildItem -Path $root -Filter '*.vsix' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $vsix) { throw 'No vsix file found.' }
-$pkg = Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
+$pkgPath = Join-Path $root 'package.json'
+$pkg = [System.IO.File]::ReadAllText($pkgPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
 $tag = 'v' + $pkg.version
 Write-Host ('Package: ' + $vsix.Name)
 
@@ -94,7 +95,7 @@ try {
 }
 
 $assetUrl = "https://uploads.github.com/repos/$owner/$repo/releases/$($release.id)/assets?name=$($vsix.Name)"
-curl.exe -s -X POST -H "Authorization: token $githubToken" -H "Content-Type: application/octet-stream" --data-binary "@$($vsix.FullName)" $assetUrl 2>$null | Out-Null
+curl.exe -s -X POST -H "Authorization: token $githubToken" -H "Content-Type: application/octet-stream" --data-binary "@$($vsix.Name)" $assetUrl 2>$null | Out-Null
 Write-Host ('Release asset uploaded: ' + $vsix.Name)
 
 Write-Host '== Open VSX ==' -ForegroundColor Cyan
@@ -106,7 +107,7 @@ npx --yes ovsx create-namespace $namespace 2>$null
 if ($LASTEXITCODE -ne 0) {
   Write-Host 'Namespace may already exist, continuing.'
 }
-npx --yes ovsx publish $vsix.FullName -p $ovsxToken
+npx --yes ovsx publish $vsix.Name -p $ovsxToken
 if ($LASTEXITCODE -ne 0) { throw 'Open VSX publish failed.' }
 
 Remove-Variable githubToken, ovsxToken -ErrorAction SilentlyContinue
