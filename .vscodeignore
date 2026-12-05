@@ -6,6 +6,7 @@ tsconfig.json
 package-lock.json
 AGENTS.md
 .gitignore
+scripts/**
 **/*.map
 **/*.ts
 *.vsix

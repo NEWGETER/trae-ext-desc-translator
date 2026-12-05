@@ -116,7 +116,15 @@ npm run package        # 生成 vsix
 
 本地调试：在 VS Code 中按 F5 启动扩展宿主，或用 Trae 的“从 VSIX 安装”验证。
 
-发布到 Open VSX：
+一键发布（GitHub 仓库、Release、Open VSX）：
+
+```powershell
+.\scripts\publish.cmd
+```
+
+脚本会依次编译打包、创建或复用 GitHub 仓库、推送源码、创建 Release 并上传 vsix、发布到 Open VSX。GitHub PAT 与 Open VSX Token 在运行时输入，不落盘、不写入仓库。
+
+手动发布到 Open VSX：
 
 ```bash
 npx ovsx create-namespace NEWGETER      # 首次
